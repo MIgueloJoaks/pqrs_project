@@ -13,9 +13,8 @@ return new class extends Migration
     {
         Schema::create("pqrs_table", function (Blueprint $table) {
             $table->id();
-            $table->string("nombre_ciudadano");
-            $table->integer("documento_de_identidad")->unique();
-            $table->string("email")->unique();
+            $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete();
+            $table->string("documento_de_identidad")->unique();
             $table->string("dependencia")->unique();
             $table->enum('tipo', ['peticion', 'queja', 'reclamo', 'sugerencia']);
             $table->text("descripcion");

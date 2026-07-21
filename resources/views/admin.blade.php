@@ -1,19 +1,6 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin PQRS</title>
-    <style>
-        body { font-family: Arial, sans-serif; margin: 20px; }
-        h1 { margin-bottom: 20px; }
-        table { width: 100%; border-collapse: collapse; }
-        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-        th { background-color: #f4f4f4; }
-        tr:nth-child(even) { background-color: #fafafa; }
-    </style>
-</head>
-<body>
+@extends('layouts.app')
+@section('content')
+
     <h1>Listado de PQRS</h1>
     <form action="{{ route('admin.buscar') }}" method="GET">
         <input type="text" name="documento" placeholder="Buscar por documento" value="{{ $documento ?? '' }}">
@@ -24,9 +11,10 @@
         <thead>
             <tr>
                 <th>ID</th>
-                <th>Nombre</th>
+                <th>Usuario</th>
+                <th>Correo</th>
+                <th>Dependencia</th>
                 <th>Documento</th>
-                <th>Email</th>
                 <th>Tipo</th>
                 <th>Descripción</th>
                 <th>Fecha de radicado</th>
@@ -38,9 +26,10 @@
             @foreach ($pqrs as $item)
                 <tr>
                     <td>{{ $item->id }}</td>
-                    <td>{{ $item->nombre_ciudadano }}</td>
+                    <td>{{ $item->user_name ?? 'Sin usuario' }}</td>
+                    <td>{{ $item->user_email ?? 'N/A' }}</td>
+                    <td>{{ $item->dependencia }}</td>
                     <td>{{ $item->documento_de_identidad }}</td>
-                    <td>{{ $item->email }}</td>
                     <td>{{ $item->tipo }}</td>
                     <td>{{ $item->descripcion }}</td>
                     <td>{{ $item->fecha_de_radicado }}</td>
@@ -68,5 +57,5 @@
             @endforeach
         </tbody>
     </table>
-</body>
-</html>
+
+@endsection

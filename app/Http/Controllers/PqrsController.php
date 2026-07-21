@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class PqrsController extends Controller
@@ -15,9 +16,7 @@ class PqrsController extends Controller
     public function create(Request $request)
     {
         $data = $request->validate([
-            'nombre_ciudadano' => ['required', 'string', 'max:255'],
             'documento_de_identidad' => ['required', 'integer'],
-            'email' => ['required', 'email', 'max:255'],
             'dependencia' => ['nullable', 'string', 'max:255'],
             'tipo' => ['required', 'in:peticion,queja,reclamo,sugerencia'],
             'descripcion' => ['required', 'string'],
@@ -26,6 +25,7 @@ class PqrsController extends Controller
         $data['dependencia'] = $request->input('dependencia', 'Sin definir');
         $data['estado'] = 'pendiente';
         $data['fecha_de_radicado'] = now()->toDateString();
+        $data['user_id'] = Auth::id();
 
         DB::table('pqrs_table')->insert($data);
 
@@ -33,7 +33,11 @@ class PqrsController extends Controller
     }
 
     public function index_admin(){
-        $pqrs = DB::table('pqrs_table')->get();
+        $pqrs = DB::table('pqrs_table')
+            ->leftJoin('users', 'pqrs_table.user_id', '=', 'users.id')
+            ->select('pqrs_table.*', 'users.name as user_name', 'users.email as user_email')
+            ->get();
+
         return view('admin', compact('pqrs'));
     }
 
@@ -42,9 +46,16 @@ class PqrsController extends Controller
         $documento = trim((string) $request->input('documento', ''));
 
         if ($documento === '') {
-            $pqrs = DB::table('pqrs_table')->get();
+            $pqrs = DB::table('pqrs_table')
+                ->leftJoin('users', 'pqrs_table.user_id', '=', 'users.id')
+                ->select('pqrs_table.*', 'users.name as user_name', 'users.email as user_email')
+                ->get();
         } else {
-            $pqrs = DB::table('pqrs_table')->where('documento_de_identidad', $documento)->get();
+            $pqrs = DB::table('pqrs_table')
+                ->leftJoin('users', 'pqrs_table.user_id', '=', 'users.id')
+                ->select('pqrs_table.*', 'users.name as user_name', 'users.email as user_email')
+                ->where('documento_de_identidad', $documento)
+                ->get();
         }
 
         return view('admin', compact('pqrs', 'documento'));
